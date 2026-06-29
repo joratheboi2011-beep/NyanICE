@@ -1,35 +1,40 @@
-name: Generate Directory Index
-
-on:
-  push:
-    branches:
-      - main  # Trigger workflow on pushes to your main branch
-
-permissions:
-  contents: write  # Allows the action to commit files back to your repo
-  pages: write     # Required if deploying directly to GitHub Pages
-  id-token: write
+name: directory-listing
+on: [push]
 
 jobs:
-  build-index:
+  pages-directory-listing:
     runs-on: ubuntu-latest
+    name: Directory Listings Index
     steps:
-      # 1. Pull the repository files down to the runner
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          ref: dummy-data    #checkout different branch
 
-      # 2. Run the Marketplace action to generate index.html files
       - name: Generate Directory Listings
         uses: jayanta525/github-pages-directory-listing@v4.0.0
         with:
-          FOLDER: "data" # Swap "data" with your specific target folder path
+          FOLDER: data      #directory to generate index
 
-      # 3. Commit the new index.html files back into the repository
-      - name: Commit and Push Changes
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add .
-          git diff-index --quiet HEAD || git commit -m "chore: auto-generate directory index files"
-          git push
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3.0.1
+        with:
+          path: 'data'      # upload generated folder
+  
+  deploy:
+    needs: pages-directory-listing
+    permissions:
+      pages: write      # to deploy to Pages
+      id-token: write   # to verify the deployment originates from an appropriate source
 
+    # Deploy to the github-pages environment
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    # Specify runner + deployment step
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4.0.0
