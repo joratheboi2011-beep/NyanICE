@@ -1,0 +1,19 @@
+name: Generate Directory Index
+on: [push]
+
+jobs:
+  build-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Generate Directory Listings
+        uses: jayanta525/github-pages-directory-listing@v4.0.0
+        with:
+          FOLDER: . # The directory you want to map
+
+      - name: Upload and Deploy Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
