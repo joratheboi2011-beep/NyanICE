@@ -1,19 +1,35 @@
 name: Generate Directory Index
-on: [push]
+
+on:
+  push:
+    branches:
+      - main  # Trigger workflow on pushes to your main branch
+
+permissions:
+  contents: write  # Allows the action to commit files back to your repo
+  pages: write     # Required if deploying directly to GitHub Pages
+  id-token: write
 
 jobs:
   build-index:
     runs-on: ubuntu-latest
     steps:
+      # 1. Pull the repository files down to the runner
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # 2. Run the Marketplace action to generate index.html files
       - name: Generate Directory Listings
         uses: jayanta525/github-pages-directory-listing@v4.0.0
         with:
-          FOLDER: . # The directory you want to map
+          FOLDER: "data" # Swap "data" with your specific target folder path
 
-      - name: Upload and Deploy Artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
+      # 3. Commit the new index.html files back into the repository
+      - name: Commit and Push Changes
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add .
+          git diff-index --quiet HEAD || git commit -m "chore: auto-generate directory index files"
+          git push
+
